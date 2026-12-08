@@ -10,8 +10,8 @@ window.PACK_PULSE_CONFIG = {
   // ---- Sync across devices (Supabase) ----
   // Paste these from Supabase → Project Settings → API.
   // Leave empty and the site still works, saving on each device only.
-  supabaseUrl: "",
-  supabaseAnonKey: "",
+  supabaseUrl: "https://wcjijilvpyvhxtlihykj.supabase.co/rest/v1/",
+  supabaseAnonKey: "sb_publishable_fh0zQF3RtHqnpiqPZPFn7w_IBrc2x5Z",
 
   // Card language used the first time someone opens the site
   defaultLanguage: "en",
