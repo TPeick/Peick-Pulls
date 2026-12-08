@@ -7,6 +7,10 @@ window.PACK_PULSE_CONFIG = {
   // Name shown at the top of the site
   siteName: "Peick Pulls",
 
+    // Discord invite link shown as "Contact us on Discord" at the bottom of every page.
+  // Paste your invite link between the quotes, e.g. "https://discord.gg/abc123". Leave empty to hide it.
+  discordUrl: "https://discord.gg/VKkJwvsmuq",
+
   // ---- Sync across devices (Supabase) ----
   // Paste these from Supabase → Project Settings → API.
   // Leave empty and the site still works, saving on each device only.
