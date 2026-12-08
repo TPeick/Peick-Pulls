@@ -1,0 +1,28 @@
+# Runs the Peick Pulls price job every morning and whenever you press
+# "Run workflow" on GitHub (Actions tab → Price alerts → Run workflow).
+name: Price alerts
+
+on:
+  schedule:
+    - cron: "43 5 * * *"   # every day at 05:43 UTC (06:43 Danish winter time)
+  workflow_dispatch:
+
+jobs:
+  prices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Update prices and send alerts
+        run: node scripts/price-job.mjs
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ALERT_FROM: ${{ secrets.ALERT_FROM }}
+          SITE_URL: ${{ secrets.SITE_URL }}
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
