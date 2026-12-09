@@ -9,7 +9,7 @@ window.PACK_PULSE_CONFIG = {
 
     // Discord invite link shown as "Contact us on Discord" at the bottom of every page.
   // Paste your invite link between the quotes, e.g. "https://discord.gg/abc123". Leave empty to hide it.
-  discordUrl: "https://discord.gg/VKkJwvsmuq",
+  discordUrl: "https://discord.gg/Pw36sBH6Nj",
 
   // ---- Sync across devices (Supabase) ----
   // Paste these from Supabase → Project Settings → API.
