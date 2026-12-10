@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101410">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="description" content="Peick Pulls – track Pokémon TCG sets, cards, sealed products and local shops.">
+  <title>Peick Pulls</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icons/favicon-64.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Peick Pulls">
+  <link rel="stylesheet" href="css/style.css?v=20261210a">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">◉</span>
+      <span id="site-name">Peick Pulls</span>
+    </div>
+    <div class="topbar-right">
+      <span id="lang-pill" class="pill" title="Active card language"></span>
+      <span id="sync-pill" class="pill" title="Sync status"></span>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <a href="#languages">Languages</a>
+    <a href="#sets">Sets</a>
+    <a href="#cards">Cards</a>
+    <a href="#owned">Owned</a>
+    <a href="#binder">Binder</a>
+    <a href="#wants">Wants</a>
+    <a href="#profile">Profile</a>
+    <a href="#sealed">Sealed</a>
+    <a href="#shops">Shops</a>
+  </nav>
+
+  <main id="view" class="view"></main>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-box">
+      <button class="modal-x" data-close aria-label="Close">×</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <footer class="footer">
+    <div id="footer-contact" class="footer-contact"></div>
+    Peick Pulls is a fan-made tool. Not affiliated with The Pokémon Company, Nintendo, or any shop listed.
+    Card data from <a href="https://tcgdex.dev" target="_blank" rel="noopener">TCGdex</a>.
+    · <a href="privacy.html">Privacy policy</a>
+  </footer>
+
+  <!-- Sync library (Supabase). Only used if you fill in js/config.js -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Your settings and data – edit these freely.
+       The ?v=… numbers make browsers load new versions after an update: change them when you upload new files. -->
+  <script src="js/config.js?v=20261210a"></script>
+  <script src="js/data-shops.js?v=20261210a"></script>
+  <script src="js/data-set-names.js?v=20261210a"></script>
+  <!-- The app itself -->
+  <script src="js/app.js?v=20261210a"></script>
+</body>
+</html>
