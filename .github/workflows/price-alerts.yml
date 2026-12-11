@@ -4,7 +4,7 @@ name: Price alerts
 
 on:
   schedule:
-    - cron: "43 5 * * *"   # every day at 05:43 UTC (06:43 Danish winter time)
+    - cron: "43 5,11,17,23 * * *"   # every day at 05:43 UTC (06:43 Danish winter time)
   workflow_dispatch:
 
 jobs:
