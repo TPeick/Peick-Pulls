@@ -163,6 +163,15 @@ const OTHER_LANGS = (lang) => Object.entries(LANG_WORDS).filter(([k]) => k !== l
 const hasWord = (title, w) => new RegExp("(^|[^a-z])" + w.replace(/[-]/g, "\\-") + "([^a-z]|$)", "i").test(title);
 const STOP = new Set(["pokemon", "pokémon", "the", "and", "&", "-", "tcg", "of"]);
 const BAD = ["empty", "leer", "vide", "replica", "proxy", "custom", "no cards", "sleeve", "binder", "display stand", "acrylic", "case only", "box only", "ohne inhalt"];
+// A product word counts as found when the title has it, or a word that starts almost the same
+// (sellers often translate: Universe → Universum, Booster → Boosters, Collection → Kollektion is NOT close enough on purpose)
+const titleWords = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(Boolean);
+function titleHas(title, words, w) {
+  if (title.includes(w)) return true;
+  if (w.length < 5 || /\d/.test(w)) return false;          // short words and set codes must match exactly
+  const stem = w.slice(0, Math.max(5, w.length - 2));      // "universe" → "univer", "booster" → "boost"
+  return words.some((t) => t.length >= stem.length && t.startsWith(stem) && Math.abs(t.length - w.length) <= 3);
+}
 async function ebayToken() {
   const r = await fetch(EBAY_API + "/identity/v1/oauth2/token", {
     method: "POST",
@@ -184,8 +193,8 @@ async function ebayCheapest(token, name, refDkk, lang) {
   if (!r.ok) throw new Error("eBay search " + r.status);
   const items = (await r.json()).itemSummaries || [];
   for (const it of items) {
-    const title = String(it.title || "").toLowerCase();
-    if (!words.every((w) => title.includes(w))) continue;
+    const title = String(it.title || "").toLowerCase(), tw = titleWords(it.title);
+    if (!words.every((w) => titleHas(title, tw, w))) continue;
     if (BAD.some((b) => title.includes(b))) continue;
     if (want.length && !want.some((w) => hasWord(title, w))) continue;            // must say e.g. "Japanese"
     if (lang === "en" && OTHER_LANGS("en").some((w) => hasWord(title, w))) continue; // English: skip other languages
@@ -312,6 +321,17 @@ async function checkAlerts(catalog) {
     }
   }
   log(`Alerts: ${watched.length} watched products from ${collections.length} users`);
+  // every sealed product anyone has added gets an eBay price (not only those with "Email me" on)
+  const allSealed = [];
+  for (const c of collections) for (const it of ((c.data && c.data.sealed) || [])) {
+    if (!it || !String(it.name || "").trim()) continue;
+    const lang = it.langSet && it.lang ? it.lang : "all";
+    const cm = lang === "all" ? bestOf(catalog.get(it.cm)) : null;
+    const tcgRow = catalog.get(it.tcg);
+    const tcg = tcgRow && (lang === "all" || tcgRow.lang === lang) ? bestOf(tcgRow) : null;
+    const best = [cm, tcg].filter(Boolean).sort((a, b) => a.price - b.price)[0] || null;
+    allSealed.push({ item: it, best, lang });
+  }
 
   // ---- price history: today's price for every sealed product someone has added ----
   const today = new Date().toISOString().slice(0, 10), hist = new Map();
@@ -326,15 +346,11 @@ async function checkAlerts(catalog) {
     try { await sbUpsert("sealed_history", [...hist.values()], "key,day"); log(`History: saved ${hist.size} prices for ${today}`); }
     catch (e) { log("History: skipped –", e.message.slice(0, 120), "(run the latest supabase-setup.sql)"); }
   };
-  if (!watched.length) { await saveHistory(); return; }
-  // add eBay to each watched product's options
-  const ebay = await ebayPrices(watched.filter((w) => !w.isCard));
-  for (const w of watched) {
-    if (w.isCard) continue;
-    const e = ebay.get(ebayKey(w.item.name, w.lang));
-    if (e && e.price_dkk != null) { const k = "ebay:" + ebayKey(w.item.name, w.lang); hist.set(k, { key: k, day: today, price_dkk: e.price_dkk }); }
-  }
+  // eBay prices (and their history) for every sealed product
+  const ebay = await ebayPrices(allSealed);
+  for (const [k, e] of ebay) if (e && e.price_dkk != null) hist.set("ebay:" + k, { key: "ebay:" + k, day: today, price_dkk: e.price_dkk });
   await saveHistory();
+  if (!watched.length) return;
   for (const w of watched) {
     if (w.isCard) continue;
     const e = ebay.get(ebayKey(w.item.name, w.lang));
