@@ -4,7 +4,7 @@
 //  opens fast and still works with bad signal. Change VERSION when you
 //  upload new files if you want everyone to get them straight away.
 // ============================================================
-const VERSION = "pp-2026-12-15a";
+const VERSION = "pp-2026-12-15b";
 const SHELL = ["./", "index.html", "css/style.css", "js/config.js", "js/data-shops.js", "js/data-set-names.js", "js/app.js",
   "manifest.json", "icons/icon-192.png", "icons/icon-512.png", "privacy.html"];
 const IMG_CACHE = "pp-images", DATA_CACHE = "pp-data", MAX_IMAGES = 400;
