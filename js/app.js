@@ -450,7 +450,8 @@
   const movesOf = (c) => [...(c.abilities || []), ...(c.attacks || [])].map((x) => cmMove(x.name)).filter(Boolean);
   const numOrder = (a, b) => { const x = parseInt(String(a.localId).replace(/^\D+/, ""), 10), y = parseInt(String(b.localId).replace(/^\D+/, ""), 10); return (isNaN(x) || isNaN(y) || x === y) ? String(a.localId).localeCompare(String(b.localId)) : x - y; };
   const tcgUsdOf = (c) => { let u = null; for (const v of Object.values((c && c.pricing && c.pricing.tcgplayer) || {})) if (v && typeof v === "object" && v.marketPrice != null && (u == null || v.marketPrice < u)) u = v.marketPrice; return u; };
-  const cmEurOf = (r) => (r.avg30 != null ? r.avg30 : r.avg != null ? r.avg : r.trend);
+  // a steady price for ranking: the middle of trend, average and 30-day average (one odd number can't flip it)
+  const cmEurOf = (r) => { const v = [r.trend, r.avg, r.avg30].filter((x) => x != null).sort((a, b) => a - b); return v.length ? v[Math.floor((v.length - 1) / 2)] : null; };
   async function cmPick(card) {
     const cm = card.pricing.cardmarket;
     const rows = await cmExpansionRows(cm.idProduct); if (!rows || !rows.length) return null;
